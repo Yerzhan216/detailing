@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Elite Detailing | Детейлинг автомобилей</title>
+<meta name="claude:search" content="Минималистичный сайт детейлинг-студии Elite Detailing на русском и казахском. Чёрный фон и ярко-голубые акценты, калькулятор услуг, сравнение до и после, заявка в WhatsApp.">
+<meta name="description" content="Детейлинг автомобилей: мойка, салон, полировка, керамика, PPF.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>tailwind.config={theme:{extend:{colors:{sky:'#00B7FF'}}}}</script>
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-behavior:smooth;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px)}
+body{background:#000;color:#fff;font-family:Inter,system-ui,sans-serif}
+:focus-visible{outline:2px solid #00B7FF;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.26.4/babel.min.js"></script>
+<script type="text/babel">
+const {useState,useEffect}=React;
+
+// Настройки: замените на свои данные
+const CONFIG={whatsapp:'',phone:'+7 000 000 00 00',address:'ул. Примерная, 0',instagram:'@your_profile',currency:'₸'};
+const IMG={hero:'',before:'',after:''}; // адреса ваших фото
+// [название RU, название KZ, описание RU, описание KZ, пример цены]
+const S=[
+['Детейлинг-мойка','Детейлинг жуу','Ручная мойка и очистка кузова','Шанақты қолмен жуу және тазалау',15000],
+['Химчистка салона','Салонды химиялық тазалау','Сиденья, пластик, кожа','Орындықтар, пластик, былғары',45000],
+['Полировка кузова','Шанақты жылтырату','Убираем мелкие царапины','Ұсақ сызаттарды кетіреміз',70000],
+['Керамическое покрытие','Керамикалық жабын','Блеск и защита лака','Жылтыр және лакты қорғау',150000],
+['Защитная плёнка PPF','PPF қорғаныш пленкасы','Защита от сколов и царапин','Тас соққысы мен сызаттан қорғау',350000],
+['Восстановление лака','Лакты қалпына келтіру','Для тусклого кузова','Өңі кеткен шанаққа',100000]];
+const CARS=[['Седан','Седан',1],['Кроссовер','Кроссовер',1.2],['Внедорожник','Жол талғамайтын көлік',1.4]];
+const T={
+ru:{nav:['Услуги','Расчёт','Результат','Контакты'],h:'Чистый кузов. Свежий салон.',sub:'Выберите услуги, узнайте примерную цену и отправьте заявку.',cta:'Рассчитать стоимость',services:'Услуги',add:'Добавить',added:'Добавлено ✓',from:'от',calc:'Расчёт и заявка',car:'Тип автомобиля',pick:'Отметьте услуги',total:'Примерно',note:'Цены примерные. Точную стоимость назовём после осмотра.',name:'Ваше имя',phone:'Телефон',date:'Удобная дата',send:'Отправить в WhatsApp',copy:'Скопировать заявку',copied:'Заявка скопирована. Отправьте её нам в мессенджере.',failed:'Не удалось скопировать. Выделите текст ниже.',empty:'Выберите хотя бы одну услугу.',opened:'Откройте WhatsApp и нажмите «Отправить».',result:'До и после',before:'До',after:'После',demo:'Иллюстрация, не фото реальной работы.',contacts:'Контакты',address:'Адрес'},
+kk:{nav:['Қызметтер','Есептеу','Нәтиже','Байланыс'],h:'Таза шанақ. Жаңарған салон.',sub:'Қызметтерді таңдап, шамамен бағасын біліңіз де, өтінім жіберіңіз.',cta:'Бағасын есептеу',services:'Қызметтер',add:'Қосу',added:'Қосылды ✓',from:'бастап',calc:'Есептеу және өтінім',car:'Көлік түрі',pick:'Қызметтерді белгілеңіз',total:'Шамамен',note:'Бағалар шамамен берілген. Нақты құнын көлікті қарағаннан кейін айтамыз.',name:'Атыңыз',phone:'Телефон',date:'Ыңғайлы күн',send:'WhatsApp арқылы жіберу',copy:'Өтінімді көшіру',copied:'Өтінім көшірілді. Оны бізге мессенджер арқылы жіберіңіз.',failed:'Көшіру мүмкін болмады. Төмендегі мәтінді белгілеңіз.',empty:'Кемінде бір қызмет таңдаңыз.',opened:'WhatsApp-ты ашып, «Жіберу» түймесін басыңыз.',result:'Дейін және кейін',before:'Дейін',after:'Кейін',demo:'Бұл иллюстрация, нақты жұмыстың фотосы емес.',contacts:'Байланыс',address:'Мекенжай'}};
+const IDS=['services','calc','result','contacts'];
+const wrap='max-w-5xl mx-auto px-5';
+const sec=wrap+' py-16 md:py-24';
+const btn='inline-block text-center rounded-lg px-6 py-3 font-bold bg-sky text-black hover:bg-white transition-colors';
+const field='block w-full mt-1 rounded-lg bg-black border border-white/25 p-3 focus:border-sky';
+
+function App(){
+  const [lang,setLang]=useState(()=>{try{return localStorage.getItem('lang')==='kk'?'kk':'ru'}catch{return 'ru'}});
+  const [sel,setSel]=useState([]);
+  const [car,setCar]=useState(0);
+  const [msg,setMsg]=useState('');
+  const [text,setText]=useState('');
+  const [v,setV]=useState(50);
+  const t=T[lang], k=lang==='kk'?1:0;
+  useEffect(()=>{document.documentElement.lang=lang;try{localStorage.setItem('lang',lang)}catch{};setMsg('');setText('')},[lang]);
+  const toggle=i=>{setMsg('');setText('');setSel(s=>s.includes(i)?s.filter(x=>x!==i):[...s,i])};
+  const price=i=>Math.round(S[i][4]*CARS[car][2]);
+  const total=sel.reduce((a,i)=>a+price(i),0);
+  const money=n=>n.toLocaleString('ru-RU')+' '+CONFIG.currency;
+  const send=async e=>{
+    e.preventDefault();
+    if(!sel.length)return setMsg(t.empty);
+    const f=new FormData(e.currentTarget);
+    const body=[`${t.name}: ${f.get('name')}`,`${t.phone}: ${f.get('phone')}`,`${t.date}: ${f.get('date')}`,`${t.car}: ${CARS[car][k]}`,`${t.services}: ${sel.map(i=>S[i][k]).join(', ')}`,`${t.total}: ${money(total)}`].join('\n');
+    if(CONFIG.whatsapp){window.open('https://wa.me/'+CONFIG.whatsapp+'?text='+encodeURIComponent(body),'_blank','noopener');return setMsg(t.opened)}
+    try{await navigator.clipboard.writeText(body);setText('');setMsg(t.copied)}catch{setText(body);setMsg(t.failed)}
+  };
+  const pane=(key,label,bg)=>IMG[key]?<img src={IMG[key]} alt={label} loading="lazy" className="absolute inset-0 w-full h-full object-cover"/>:<div className="absolute inset-0" style={{background:bg}}/>;
+  return <>
+    <header className="sticky z-20 bg-black border-b border-white/15" style={{top:'env(safe-area-inset-top,0px)'}}>
+      <div className={wrap+' min-h-[64px] flex flex-wrap items-center justify-between gap-x-4'}>
+        <a href="#top" className="font-extrabold">ELITE <span className="text-sky">DETAILING</span></a>
+        <div role="group" aria-label="Язык / Тіл" className="flex gap-1 md:order-3">{[['ru','РУС'],['kk','ҚАЗ']].map(([l,n])=><button key={l} aria-pressed={lang===l} onClick={()=>setLang(l)} className={'px-3 py-2 rounded-lg text-sm font-bold '+(lang===l?'bg-sky text-black':'hover:text-sky')}>{n}</button>)}</div>
+        <nav className="w-full md:w-auto flex justify-between md:gap-7 text-sm">{t.nav.map((n,i)=><a key={IDS[i]} href={'#'+IDS[i]} className="py-3 hover:text-sky">{n}</a>)}</nav>
+      </div>
+    </header>
+    <main id="top">
+      <section className={sec+' grid md:grid-cols-2 gap-10 items-center'}>
+        <div><h1 className="text-4xl md:text-6xl font-extrabold leading-tight">{t.h}</h1><p className="my-6 text-lg text-white/70">{t.sub}</p><a href="#calc" className={btn}>{t.cta}</a></div>
+        {IMG.hero?<img src={IMG.hero} alt="Elite Detailing" className="rounded-xl w-full h-80 object-cover"/>:<div aria-hidden="true" className="h-56 md:h-80 rounded-xl" style={{background:'linear-gradient(150deg,#000 52%,#00B7FF 52.3%,#00B7FF 58%,#000 58.3%,#000 63%,#00B7FF 63.3%,#00B7FF 64%,#000 64.3%)'}}/>}
+      </section>
+      <section id="services" className={sec}>
+        <h2 className="text-3xl font-bold mb-8">{t.services}</h2>
+        <ul>{S.map((s,i)=><li key={i} className="flex flex-wrap items-center gap-3 justify-between py-5 border-t border-white/15">
+          <div><h3 className="font-bold text-lg">{s[k]}</h3><p className="text-white/60">{s[2+k]}</p></div>
+          <div className="flex items-center gap-4"><span>{k?`${money(price(i))} ${t.from}`:`${t.from} ${money(price(i))}`}</span><button aria-pressed={sel.includes(i)} onClick={()=>toggle(i)} className={'w-32 py-2 rounded-lg border border-sky font-medium '+(sel.includes(i)?'bg-sky text-black':'text-sky')}>{sel.includes(i)?t.added:t.add}</button></div>
+        </li>)}</ul>
+      </section>
+      <section id="calc" className={sec}>
+        <h2 className="text-3xl font-bold mb-8">{t.calc}</h2>
+        <form onSubmit={send} className="grid md:grid-cols-2 gap-10">
+          <div>
+            <label>{t.car}<select value={car} onChange={e=>{setCar(+e.target.value);setMsg('');setText('')}} className={field}>{CARS.map((c,i)=><option key={i} value={i}>{c[k]}</option>)}</select></label>
+            <fieldset className="mt-6"><legend className="mb-2">{t.pick}</legend>{S.map((s,i)=><label key={i} className="flex gap-3 py-2"><input type="checkbox" checked={sel.includes(i)} onChange={()=>toggle(i)} className="w-5 h-5 accent-[#00B7FF]"/>{s[k]}</label>)}</fieldset>
+          </div>
+          <div className="space-y-4">
+            <p aria-live="polite" className="text-xl">{t.total}: <strong className="block text-5xl text-sky">{money(total)}</strong></p>
+            <p className="text-sm text-white/60">{t.note}</p>
+            <label className="block">{t.name}<input name="name" required autoComplete="name" className={field}/></label>
+            <label className="block">{t.phone}<input name="phone" type="tel" required autoComplete="tel" className={field}/></label>
+            <label className="block">{t.date}<input name="date" type="date" required min={new Date().toLocaleDateString('en-CA')} className={field}/></label>
+            <button className={btn+' w-full'}>{CONFIG.whatsapp?t.send:t.copy}</button>
+            <p role="status" className="text-sky">{msg}</p>
+            {text&&<textarea readOnly rows="6" value={text} className={field}/>}
+          </div>
+        </form>
+      </section>
+      <section id="result" className={sec}>
+        <h2 className="text-3xl font-bold mb-8">{t.result}</h2>
+        <div className="relative h-64 md:h-96 rounded-xl overflow-hidden">
+          {pane('after',t.after,'linear-gradient(120deg,#001018 40%,#00B7FF 50%,#001018 62%)')}
+          <div className="absolute inset-0" style={{clipPath:`inset(0 ${100-v}% 0 0)`}}>{pane('before',t.before,'repeating-radial-gradient(circle,#222 0 8px,#3a3a3a 9px,#222 11px)')}</div>
+          <div className="absolute inset-y-0 w-0.5 bg-sky" style={{left:v+'%'}}/>
+          <span className="absolute left-3 bottom-3 bg-black px-3 py-1">{t.before}</span><span className="absolute right-3 bottom-3 bg-black px-3 py-1">{t.after}</span>
+        </div>
+        <input type="range" value={v} onChange={e=>setV(+e.target.value)} aria-label={t.result} className="w-full mt-4 accent-[#00B7FF]"/>
+        {!(IMG.before&&IMG.after)&&<p className="text-sm text-white/60">{t.demo}</p>}
+      </section>
+    </main>
+    <footer id="contacts" className="border-t border-sky"><div className={wrap+' py-12 space-y-2'}>
+      <h2 className="text-2xl font-bold mb-4">{t.contacts}</h2>
+      <p>{t.phone}: {CONFIG.phone}</p><p>{t.address}: {CONFIG.address}</p><p>Instagram: {CONFIG.instagram}</p>
+      <p className="pt-4 text-white/50 text-sm">© {new Date().getFullYear()} Elite Detailing</p>
+    </div></footer>
+  </>;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
